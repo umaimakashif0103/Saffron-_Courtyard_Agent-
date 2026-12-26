@@ -1,0 +1,458 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyPZK8U3j5YW3780xlkQTomZ",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/umaimakashif0103/Saffron-_Courtyard_Agent-/blob/main/Saffron%20_Courtyard_Agent%20\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Cn5sO2l_thSN",
+        "outputId": "8876ef2b-3efc-402b-921f-e1a2d3cd3b7b"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "🍽️ Welcome to Saffron Courtyard, Block 4, Clifton, Karachi!\n",
+            "Type: menu / order / reserve / complaint / hours / delivery / veg / exit\n",
+            "\n",
+            "--- MENU ---\n",
+            "S1 Chicken Corn Soup - Rs 450\n",
+            "S2 Vegetable Spring Rolls (6) - Rs 550\n",
+            "S3 Dahi Baray - Rs 400\n",
+            "S4 Fish Fingers (8) - Rs 950\n",
+            "M1 Chicken Karahi (half) - Rs 1400\n",
+            "M2 Mutton Karahi (half) - Rs 2600\n",
+            "M3 Chicken Biryani (single) - Rs 550\n",
+            "M4 Daal Makhani - Rs 700\n",
+            "M5 Grilled Chicken with Vegetables - Rs 1250\n",
+            "M6 Beef Burger with Fries - Rs 900\n",
+            "M7 Vegetable Alfredo Pasta - Rs 1100\n",
+            "B1 Chicken Tikka (quarter) - Rs 500\n",
+            "B2 Seekh Kebab Beef (4) - Rs 900\n",
+            "B3 Malai Boti (8) - Rs 950\n",
+            "R1 Tandoori Roti - Rs 40\n",
+            "R2 Garlic Naan - Rs 180\n",
+            "D1 Gulab Jamun (4) - Rs 350\n",
+            "D2 Kheer - Rs 300\n",
+            "D3 Chocolate Brownie - Rs 500\n",
+            "K1 Mint Margarita - Rs 350\n",
+            "K2 Sweet/Salted Lassi - Rs 300\n",
+            "K3 Soft Drink (345ml) - Rs 150\n",
+            "K4 Mineral Water (500ml) - Rs 80\n",
+            "Delivery: Clifton Rs 100 | DHA Rs 150 | Saddar Rs 200 | PECHS Rs 250\n",
+            "Hours: Sat-Thu 12:00-23:00 | Fri 14:00-23:00\n",
+            "\n",
+            "--- FOOD ORDER ---\n",
+            "\n",
+            "Subtotal Rs 1400 + Delivery Rs 100 = Total Rs 1500 | ETA 30-40 min\n",
+            "✅ Order Placed! Your Order ID is ORD-3C65\n",
+            "Agent: I can help with menu, order, reserve, complaint. Type 'menu' to start.\n",
+            "\n",
+            "--- TABLE RESERVATION ---\n",
+            "✅ Table Booked! Reservation ID RES-6BEE | Table 5 | 2026-12-27 19:00:00 for 90 min.\n",
+            "Agent: I can help with menu, order, reserve, complaint. Type 'menu' to start.\n",
+            "\n",
+            "--- COMPLAINT ---\n",
+            "✅ Complaint Recorded! ID CMP-3194. Manager will review in 2 working days. No refund promised.\n",
+            "Agent: I can help with menu, order, reserve, complaint. Type 'menu' to start.\n",
+            "\n",
+            "--- COMPLAINT ---\n",
+            "❌ Invalid Order ID.\n",
+            "Agent: Sorry, I only help with Saffron Courtyard restaurant.\n",
+            "\n",
+            "You: Exit \n",
+            "Agent: Thank you! Allah Hafiz.\n"
+          ]
+        }
+      ],
+      "source": [
+        "# Saffron Courtyard - Restaurant Agent | Google Colab Version\n",
+        "# Made for Bano Qabil Assignment | No API Key Needed\n",
+        "\n",
+        "import csv, os, re\n",
+        "from datetime import datetime, date, time, timedelta\n",
+        "\n",
+        "MENU = {\n",
+        " \"S1\": (\"Chicken Corn Soup\", 450), \"S2\": (\"Vegetable Spring Rolls (6)\", 550),\n",
+        " \"S3\": (\"Dahi Baray\", 400), \"S4\": (\"Fish Fingers (8)\", 950),\n",
+        " \"M1\": (\"Chicken Karahi (half)\", 1400), \"M2\": (\"Mutton Karahi (half)\", 2600),\n",
+        " \"M3\": (\"Chicken Biryani (single)\", 550), \"M4\": (\"Daal Makhani\", 700),\n",
+        " \"M5\": (\"Grilled Chicken with Vegetables\", 1250), \"M6\": (\"Beef Burger with Fries\", 900),\n",
+        " \"M7\": (\"Vegetable Alfredo Pasta\", 1100),\n",
+        " \"B1\": (\"Chicken Tikka (quarter)\", 500), \"B2\": (\"Seekh Kebab Beef (4)\", 900),\n",
+        " \"B3\": (\"Malai Boti (8)\", 950), \"R1\": (\"Tandoori Roti\", 40), \"R2\": (\"Garlic Naan\", 180),\n",
+        " \"D1\": (\"Gulab Jamun (4)\", 350), \"D2\": (\"Kheer\", 300), \"D3\": (\"Chocolate Brownie\", 500),\n",
+        " \"K1\": (\"Mint Margarita\", 350), \"K2\": (\"Sweet/Salted Lassi\", 300),\n",
+        " \"K3\": (\"Soft Drink (345ml)\", 150), \"K4\": (\"Mineral Water (500ml)\", 80),\n",
+        "}\n",
+        "DELIVERY = {\"Clifton\": (100, \"30-40 min\"), \"DHA\": (150, \"35-50 min\"),\n",
+        "             \"Saddar\": (200, \"40-55 min\"), \"PECHS\": (250, \"45-60 min\")}\n",
+        "TABLES = [(1,2),(2,2),(3,2),(4,4),(5,4),(6,4),(7,4),(8,6),(9,6),(10,10)]\n",
+        "\n",
+        "def valid_email(e):\n",
+        "    return re.match(r\"^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$\", e) is not None\n",
+        "\n",
+        "def new_id(prefix):\n",
+        "    import uuid\n",
+        "    return f\"{prefix}-{str(uuid.uuid4())[:4].upper()}\"\n",
+        "\n",
+        "def save_csv(filename, row, header):\n",
+        "    exists = os.path.exists(filename)\n",
+        "    with open(filename, \"a\", newline=\"\", encoding=\"utf-8\") as f:\n",
+        "        w = csv.DictWriter(f, fieldnames=header)\n",
+        "        if not exists: w.writeheader()\n",
+        "        w.writerow(row)\n",
+        "\n",
+        "def show_menu():\n",
+        "    print(\"\\n--- MENU ---\")\n",
+        "    for code,(name,price) in MENU.items():\n",
+        "        print(f\"{code} {name} - Rs {price}\")\n",
+        "    print(\"Delivery: Clifton Rs 100 | DHA Rs 150 | Saddar Rs 200 | PECHS Rs 250\")\n",
+        "    print(\"Hours: Sat-Thu 12:00-23:00 | Fri 14:00-23:00\")\n",
+        "\n",
+        "def take_order():\n",
+        "    print(\"\\n--- FOOD ORDER ---\")\n",
+        "    name = input(\"Your Name: \")\n",
+        "    email = input(\"Email: \")\n",
+        "    if not valid_email(email):\n",
+        "        print(\"❌ Invalid email.\"); return\n",
+        "    address = input(\"Delivery Address: \")\n",
+        "    area = input(\"Delivery Area (Clifton/DHA/Saddar/PECHS): \").strip().title()\n",
+        "    if area not in DELIVERY:\n",
+        "        print(\"❌ Sorry, no delivery to this area.\"); return\n",
+        "    items_str = input(\"Items e.g. M3 x 2, K3 x 2: \")\n",
+        "    try:\n",
+        "        total=0; parsed=[]\n",
+        "        for part in items_str.split(\",\"):\n",
+        "            code, qty = part.strip().split(\"x\")\n",
+        "            code=code.strip().upper(); qty=int(qty.strip())\n",
+        "            if code not in MENU: print(f\"❌ Invalid code {code}\"); return\n",
+        "            if not 1 <= qty <= 20: print(\"❌ Quantity must be 1-20\"); return\n",
+        "            total += MENU[code][1]*qty; parsed.append(f\"{code} x {qty}\")\n",
+        "        if total < 800:\n",
+        "            print(f\"❌ Minimum order Rs 800. Your total is Rs {total}\"); return\n",
+        "        fee = DELIVERY[area][0]; grand = total + fee\n",
+        "        print(f\"\\nSubtotal Rs {total} + Delivery Rs {fee} = Total Rs {grand} | ETA {DELIVERY[area][1]}\")\n",
+        "        confirm = input(\"Confirm? Type YES: \").strip().lower()\n",
+        "        if confirm==\"yes\":\n",
+        "            oid = new_id(\"ORD\")\n",
+        "            save_csv(\"orders.csv\", {\"order_id\":oid,\"name\":name,\"email\":email,\"address\":f\"{address}, {area}\",\"items\":\"; \".join(parsed),\"quantity\":items_str,\"total\":grand,\"status\":\"Confirmed\",\"created_at\":datetime.now().isoformat()}, [\"order_id\",\"name\",\"email\",\"address\",\"items\",\"quantity\",\"total\",\"status\",\"created_at\"])\n",
+        "            print(f\"✅ Order Placed! Your Order ID is {oid}\")\n",
+        "        else: print(\"Order cancelled.\")\n",
+        "    except Exception as e: print(\"❌ Error:\", e)\n",
+        "\n",
+        "def take_reservation():\n",
+        "    print(\"\\n--- TABLE RESERVATION ---\")\n",
+        "    name = input(\"Name: \"); email = input(\"Email: \")\n",
+        "    if not valid_email(email): print(\"❌ Invalid email.\"); return\n",
+        "    date_str = input(\"Date (YYYY-MM-DD): \")\n",
+        "    time_str = input(\"Time (HH:MM e.g. 19:00): \")\n",
+        "    try:\n",
+        "        party = int(input(\"Party Size (1-10): \"))\n",
+        "        d = datetime.strptime(date_str, \"%Y-%m-%d\").date()\n",
+        "        t = datetime.strptime(time_str, \"%H:%M\").time()\n",
+        "        if d < date.today(): print(\"❌ No past dates.\"); return\n",
+        "        if d > date.today()+timedelta(days=30): print(\"❌ Book max 30 days ahead.\"); return\n",
+        "        if t < time(12,0) or t > time(21,30): print(\"❌ Reservation must be 12:00 to 21:30.\"); return\n",
+        "        if not 1 <= party <= 10: print(\"❌ Party must be 1-10.\"); return\n",
+        "        start = datetime.combine(d,t); end = start + timedelta(minutes=90)\n",
+        "        booked=set()\n",
+        "        if os.path.exists(\"reservations.csv\"):\n",
+        "            with open(\"reservations.csv\") as f:\n",
+        "                for row in csv.DictReader(f):\n",
+        "                    if row[\"date\"]==str(d) and row[\"status\"]==\"Confirmed\":\n",
+        "                        s = datetime.combine(d, datetime.strptime(row[\"start_time\"], \"%H:%M:%S\").time())\n",
+        "                        e = s + timedelta(minutes=90)\n",
+        "                        if start < e and end > s: booked.add(int(row[\"table_no\"]))\n",
+        "        table = next((tb for tb,seats in TABLES if seats>=party and tb not in booked), None)\n",
+        "        if not table: print(\"❌ No table free at this time. Try another time.\"); return\n",
+        "        rid = new_id(\"RES\")\n",
+        "        save_csv(\"reservations.csv\", {\"reservation_id\":rid,\"name\":name,\"email\":email,\"date\":str(d),\"start_time\":str(t),\"party_size\":party,\"table_no\":table,\"status\":\"Confirmed\"}, [\"reservation_id\",\"name\",\"email\",\"date\",\"start_time\",\"party_size\",\"table_no\",\"status\"])\n",
+        "        print(f\"✅ Table Booked! Reservation ID {rid} | Table {table} | {d} {t} for 90 min.\")\n",
+        "    except Exception as e: print(\"❌ Error:\", e)\n",
+        "\n",
+        "def take_complaint():\n",
+        "    print(\"\\n--- COMPLAINT ---\")\n",
+        "    oid = input(\"Order ID: \").strip().upper()\n",
+        "    found=False\n",
+        "    if os.path.exists(\"orders.csv\"):\n",
+        "        with open(\"orders.csv\") as f:\n",
+        "            for row in csv.DictReader(f):\n",
+        "                if row[\"order_id\"].strip().upper()==oid: found=True\n",
+        "    if not found: print(\"❌ Invalid Order ID.\"); return\n",
+        "    desc = input(\"Describe complaint: \")\n",
+        "    cid = new_id(\"CMP\")\n",
+        "    save_csv(\"complaints.csv\", {\"complaint_id\":cid,\"order_id\":oid,\"description\":desc,\"status\":\"Pending - Manager Review\",\"created_at\":datetime.now().isoformat()}, [\"complaint_id\",\"order_id\",\"description\",\"status\",\"created_at\"])\n",
+        "    print(f\"✅ Complaint Recorded! ID {cid}. Manager will review in 2 working days. No refund promised.\")\n",
+        "\n",
+        "# --- MAIN CHAT LOOP ---\n",
+        "print(\"🍽️ Welcome to Saffron Courtyard, Block 4, Clifton, Karachi!\")\n",
+        "print(\"Type: menu / order / reserve / complaint / hours / delivery / veg / exit\")\n",
+        "\n",
+        "while True:\n",
+        "    user = input(\"\\nYou: \").strip().lower()\n",
+        "    if user==\"exit\": print(\"Agent: Thank you! Allah Hafiz.\"); break\n",
+        "    elif \"menu\" in user or \"price\" in user or \"biryani\" in user: show_menu()\n",
+        "    elif user==\"order\": take_order()\n",
+        "    elif user==\"reserve\" or \"book\" in user or \"table\" in user: take_reservation()\n",
+        "    elif \"complaint\" in user or \"complain\" in user: take_complaint()\n",
+        "    elif \"hour\" in user or \"open\" in user or \"time\" in user: print(\"Agent: Sat-Thu 12:00-23:00 | Fri 14:00-23:00 | Last delivery 22:15\")\n",
+        "    elif \"deliver\" in user: print(\"Agent: Clifton Rs 100, DHA Rs 150, Saddar Rs 200, PECHS Rs 250. Minimum Rs 800.\")\n",
+        "    elif \"veg\" in user: print(\"Agent: Vegetarian: S2, S3, M4, M7, breads, desserts, drinks.\")\n",
+        "    elif \"france\" in user or \"capital\" in user or \"cricket\" in user: print(\"Agent: Sorry, I only help with Saffron Courtyard restaurant.\")\n",
+        "    else: print(\"Agent: I can help with menu, order, reserve, complaint. Type 'menu' to start.\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from google.colab import files\n",
+        "import os\n",
+        "print(os.listdir())\n",
+        "files.download('orders.csv')\n",
+        "\n",
+        "files.download('reservations.csv')\n",
+        "files.download('complaints.csv')"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 54
+        },
+        "id": "4L2-sB0f75Yx",
+        "outputId": "cae0e6fc-36fb-4ffa-b3de-9eb815724b51"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "['.config', 'reservations.csv', 'complaints.csv', 'orders.csv', 'sample_data']\n"
+          ]
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "\n",
+              "    async function download(id, filename, size) {\n",
+              "      if (!google.colab.kernel.accessAllowed) {\n",
+              "        return;\n",
+              "      }\n",
+              "      const div = document.createElement('div');\n",
+              "      const label = document.createElement('label');\n",
+              "      label.textContent = `Downloading \"${filename}\": `;\n",
+              "      div.appendChild(label);\n",
+              "      const progress = document.createElement('progress');\n",
+              "      progress.max = size;\n",
+              "      div.appendChild(progress);\n",
+              "      document.body.appendChild(div);\n",
+              "\n",
+              "      const buffers = [];\n",
+              "      let downloaded = 0;\n",
+              "\n",
+              "      const channel = await google.colab.kernel.comms.open(id);\n",
+              "      // Send a message to notify the kernel that we're ready.\n",
+              "      channel.send({})\n",
+              "\n",
+              "      for await (const message of channel.messages) {\n",
+              "        // Send a message to notify the kernel that we're ready.\n",
+              "        channel.send({})\n",
+              "        if (message.buffers) {\n",
+              "          for (const buffer of message.buffers) {\n",
+              "            buffers.push(buffer);\n",
+              "            downloaded += buffer.byteLength;\n",
+              "            progress.value = downloaded;\n",
+              "          }\n",
+              "        }\n",
+              "      }\n",
+              "      const blob = new Blob(buffers, {type: 'application/binary'});\n",
+              "      const a = document.createElement('a');\n",
+              "      a.href = window.URL.createObjectURL(blob);\n",
+              "      a.download = filename;\n",
+              "      div.appendChild(a);\n",
+              "      a.click();\n",
+              "      div.remove();\n",
+              "    }\n",
+              "  "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "download(\"download_5bc7b90f-9980-4cda-ab80-20631ab3c76c\", \"orders.csv\", 496)"
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "\n",
+              "    async function download(id, filename, size) {\n",
+              "      if (!google.colab.kernel.accessAllowed) {\n",
+              "        return;\n",
+              "      }\n",
+              "      const div = document.createElement('div');\n",
+              "      const label = document.createElement('label');\n",
+              "      label.textContent = `Downloading \"${filename}\": `;\n",
+              "      div.appendChild(label);\n",
+              "      const progress = document.createElement('progress');\n",
+              "      progress.max = size;\n",
+              "      div.appendChild(progress);\n",
+              "      document.body.appendChild(div);\n",
+              "\n",
+              "      const buffers = [];\n",
+              "      let downloaded = 0;\n",
+              "\n",
+              "      const channel = await google.colab.kernel.comms.open(id);\n",
+              "      // Send a message to notify the kernel that we're ready.\n",
+              "      channel.send({})\n",
+              "\n",
+              "      for await (const message of channel.messages) {\n",
+              "        // Send a message to notify the kernel that we're ready.\n",
+              "        channel.send({})\n",
+              "        if (message.buffers) {\n",
+              "          for (const buffer of message.buffers) {\n",
+              "            buffers.push(buffer);\n",
+              "            downloaded += buffer.byteLength;\n",
+              "            progress.value = downloaded;\n",
+              "          }\n",
+              "        }\n",
+              "      }\n",
+              "      const blob = new Blob(buffers, {type: 'application/binary'});\n",
+              "      const a = document.createElement('a');\n",
+              "      a.href = window.URL.createObjectURL(blob);\n",
+              "      a.download = filename;\n",
+              "      div.appendChild(a);\n",
+              "      a.click();\n",
+              "      div.remove();\n",
+              "    }\n",
+              "  "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "download(\"download_ba8dc9bc-5900-4a7b-939c-cd2485fa01e4\", \"reservations.csv\", 218)"
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "\n",
+              "    async function download(id, filename, size) {\n",
+              "      if (!google.colab.kernel.accessAllowed) {\n",
+              "        return;\n",
+              "      }\n",
+              "      const div = document.createElement('div');\n",
+              "      const label = document.createElement('label');\n",
+              "      label.textContent = `Downloading \"${filename}\": `;\n",
+              "      div.appendChild(label);\n",
+              "      const progress = document.createElement('progress');\n",
+              "      progress.max = size;\n",
+              "      div.appendChild(progress);\n",
+              "      document.body.appendChild(div);\n",
+              "\n",
+              "      const buffers = [];\n",
+              "      let downloaded = 0;\n",
+              "\n",
+              "      const channel = await google.colab.kernel.comms.open(id);\n",
+              "      // Send a message to notify the kernel that we're ready.\n",
+              "      channel.send({})\n",
+              "\n",
+              "      for await (const message of channel.messages) {\n",
+              "        // Send a message to notify the kernel that we're ready.\n",
+              "        channel.send({})\n",
+              "        if (message.buffers) {\n",
+              "          for (const buffer of message.buffers) {\n",
+              "            buffers.push(buffer);\n",
+              "            downloaded += buffer.byteLength;\n",
+              "            progress.value = downloaded;\n",
+              "          }\n",
+              "        }\n",
+              "      }\n",
+              "      const blob = new Blob(buffers, {type: 'application/binary'});\n",
+              "      const a = document.createElement('a');\n",
+              "      a.href = window.URL.createObjectURL(blob);\n",
+              "      a.download = filename;\n",
+              "      div.appendChild(a);\n",
+              "      a.click();\n",
+              "      div.remove();\n",
+              "    }\n",
+              "  "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "download(\"download_9f2bec45-b989-4689-9881-6142a514b82f\", \"complaints.csv\", 142)"
+            ]
+          },
+          "metadata": {}
+        }
+      ]
+    }
+  ]
+}
